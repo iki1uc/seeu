@@ -1,0 +1,36 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCALAR · PENTAGRAMM</title>
+<style>body{margin:0;background:#07080a;color:#eef1f4;font:15px ui-monospace,Consolas,monospace}main{max-width:900px;margin:auto;padding:16px}h1{letter-spacing:.2em;font-size:20px}.mute{color:#8d97a3}svg{width:100%;height:auto;display:block}.card{border:1px solid #23272d;background:#101215;border-radius:14px;padding:14px;margin-top:12px}label{display:flex;justify-content:space-between}input{width:100%;accent-color:#ffd400}.grid{display:grid;gap:10px}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}b.big{font-size:34px;color:#ffd400}</style></head><body><main>
+<h1>SCALAR · PENTAGRAMM</h1><p class="mute">5 Ecken · 5 Scalar · 1 Mitte. 1 Klick = 1 Schritt.</p>
+<svg viewBox="0 0 400 400" id="svg"></svg>
+<div class="card"><span class="mute">MITTE</span><br><b class="big" id="mitte">0</b> <span id="zustand"></span><div class="mute" id="detail"></div></div>
+<div class="grid" id="regler"></div>
+</main><script>
+const ECKEN=[["H","HALT","#3ddc84"],["B","BOGEN","#5cf0ff"],["T","TORSO","#ffd400"],["PX","TIEFE","#ff69b4"],["Q1","BASE 1","#ffb020"]];
+const v=[40,40,40,40,40], cx=200,cy=200,R=150;
+const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+const regler=document.getElementById('regler');
+ECKEN.forEach((e,i)=>{const d=document.createElement('div');d.className='card';
+d.innerHTML=`<label><span style="color:${e[2]}"><b>${e[0]}</b> ${e[1]}</span><b id="v${i}">40</b></label><input type="range" min="0" max="100" value="40">`;
+d.querySelector('input').oninput=ev=>{v[i]=+ev.target.value;document.getElementById('v'+i).textContent=v[i];zeichne()};
+regler.appendChild(d)});
+function zeichne(){
+ const aussen=ECKEN.map((e,i)=>pt(i,R)), innen=v.map((x,i)=>pt(i,R*x/100));
+ const stern=[0,2,4,1,3,0].map(i=>aussen[i].join(',')).join(' ');
+ const form=innen.map(p=>p.join(',')).join(' ');
+ let s=`<polygon points="${stern}" fill="none" stroke="#3a4048" stroke-width="2"/>`;
+ s+=`<polygon points="${form}" fill="rgba(255,212,0,.18)" stroke="#ffd400" stroke-width="2"/>`;
+ ECKEN.forEach((e,i)=>{const[x,y]=aussen[i],[ix,iy]=innen[i];
+  s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#23272d"/>`;
+  s+=`<circle cx="${ix}" cy="${iy}" r="7" fill="${e[2]}"/>`;
+  s+=`<text x="${x}" y="${y-12}" fill="${e[2]}" text-anchor="middle" font-size="16" font-weight="bold">${e[0]} ${v[i]}</text>`});
+ const mitte=v.reduce((a,b)=>a+b,0)/5, min=Math.min(...v), max=Math.max(...v);
+ s+=`<circle cx="${cx}" cy="${cy}" r="26" fill="#101215" stroke="#ffd400"/><text x="${cx}" y="${cy+6}" fill="#ffd400" text-anchor="middle" font-size="18" font-weight="bold">${mitte.toFixed(0)}</text>`;
+ document.getElementById('svg').innerHTML=s;
+ document.getElementById('mitte').textContent=mitte.toFixed(1);
+ document.getElementById('zustand').textContent=(max-min===0)?'GLEICH — FEST':'UNGLEICH — WACKELT';
+ document.getElementById('zustand').style.color=(max-min===0)?'#3ddc84':'#ffb020';
+ document.getElementById('detail').textContent=`min ${min} · max ${max} · spreizung ${max-min} · HOME 40 ${mitte<=40?'drin':'drüber'}`;
+}
+zeichne();
+</script></body></html>
